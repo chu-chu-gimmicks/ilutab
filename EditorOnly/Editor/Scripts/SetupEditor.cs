@@ -4,6 +4,7 @@ using UnityEditor;
 namespace ChuChuGimmicks.ILUTAB.EditorOnly
 {
     [CustomEditor(typeof(Setup))]
+    [CanEditMultipleObjects]
     public class SetupEditor : Editor
     {
         private SerializedProperty _managerProp;
@@ -23,6 +24,15 @@ namespace ChuChuGimmicks.ILUTAB.EditorOnly
         {
             serializedObject.Update();
             EditorGUI.BeginChangeCheck();
+
+            EditorGUILayout.HelpBox(
+                "Scale の X/Y/Z は常に同じ値にしてください。\n" +
+                "例: 2, 2, 2\n" +
+                "\n" +
+                "Always keep the X/Y/Z scale values equal.\n" +
+                "Example: 2, 2, 2",
+                MessageType.Info);
+            EditorGUILayout.Space(EditorGUIUtility.singleLineHeight);
 
             EditorGUILayout.HelpBox(
                 "URL プリセットを最大 4 件まで登録できます。\n" +

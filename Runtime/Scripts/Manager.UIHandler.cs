@@ -89,12 +89,12 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             string imageUrlString = imageUrl.Get();
             if (!imageUrlString.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) { return false; }
 
-            int markerStartIndex = imageUrlString.IndexOf(marker);
-            if (markerStartIndex == -1) { return false; }
+            int markerStartIndex = imageUrlString.IndexOf(marker, StringComparison.Ordinal);
+            if (markerStartIndex < 0) { return false; }
 
             int idStartIndex = markerStartIndex + marker.Length;
-            int idEndIndex = imageUrlString.IndexOf("/", idStartIndex);
-            if (idEndIndex == -1) { return false; }
+            int idEndIndex = imageUrlString.IndexOf('/', idStartIndex);
+            if (idEndIndex <= idStartIndex) { return false; }
 
             string id = imageUrlString.Substring(idStartIndex, idEndIndex - idStartIndex);
             itemUrl = $"https://booth.pm/{language}/items/{id}";
