@@ -23,7 +23,7 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
         private VRCImageDownloader _imageDownloader;
         private IVRCImageDownload _downloadTask;
 
-        private bool _inputPickupUse = false;
+        private bool _isAngleSnapEnabled = false;
 
         private void OnEnable()
         {
@@ -43,7 +43,9 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
         private void OnDisable()
         {
-            _inputPickupUse = false;
+            _frameEventHandler.enabled = false;
+
+            _isAngleSnapEnabled = false;
 
             OnDisableUIHandler();
             OnDisableSnapHandler();
@@ -169,6 +171,8 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
             _frameEventHandler.enabled = true;
 
+            _isAngleSnapEnabled = false;
+
             if (!NetworkCalling.InNetworkCall)
             {
                 SendCustomNetworkEvent(VRC.Udon.Common.Interfaces.NetworkEventTarget.Others, nameof(_OnPickup));
@@ -180,7 +184,7 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
         {
             Log.Info($"{nameof(_OnPickupUseDown)}");
 
-            _inputPickupUse = true;
+            _isAngleSnapEnabled = true;
 
             if (!NetworkCalling.InNetworkCall)
             {
@@ -188,20 +192,11 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             }
         }
 
-        [NetworkCallable]
         public void _OnPickupUseUp()
         {
             Log.Info($"{nameof(_OnPickupUseUp)}");
 
-            _inputPickupUse = false;
-
-            if (!NetworkCalling.InNetworkCall)
-            {
-                SendCustomNetworkEvent(VRC.Udon.Common.Interfaces.NetworkEventTarget.Others, nameof(_OnPickupUseUp));
-
-                // 処理順序に注意が必要
-                _pickup.Drop();
-            }
+            _pickup.Drop();
         }
 
         [NetworkCallable]
@@ -212,8 +207,10 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             _frameEventHandler.enabled = false;
 
             OnDropUIHandler();
-            OnDropSnapHandler(out Quaternion rotation);
+            OnDropSnapHandler(_isAngleSnapEnabled, out Quaternion rotation);
             OnDropImageHandler(rotation);
+
+            _isAngleSnapEnabled = false;
 
             if (!NetworkCalling.InNetworkCall)
             {
@@ -221,12 +218,12 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             }
         }
 
-        public void _LateUpdate()
+        public void _PostLateUpdate()
         {
             if (!_pickup.IsHeld) { return; }
 
             float deltaTime = Time.deltaTime;
-            UpdateSnap(_inputPickupUse, out Quaternion rotation);
+            UpdateSnap(_isAngleSnapEnabled, out Quaternion rotation);
             UpdateImage(deltaTime, rotation);
         }
 

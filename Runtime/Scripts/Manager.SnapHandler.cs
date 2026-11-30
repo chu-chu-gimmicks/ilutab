@@ -21,9 +21,9 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             ResetSnapHandler();
         }
 
-        private void OnDropSnapHandler(out Quaternion rotation)
+        private void OnDropSnapHandler(bool isAngleSnapEnabled, out Quaternion rotation)
         {
-            rotation = _targetTransform.rotation;
+            UpdateSnap(isAngleSnapEnabled, out rotation);
             ResetSnapHandler();
         }
 
@@ -37,11 +37,11 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             _targetTransform.rotation = rotation;
         }
 
-        private void UpdateSnap(bool inputPickupUse, out Quaternion rotation)
+        private void UpdateSnap(bool isAngleSnapEnabled, out Quaternion rotation)
         {
             if (TryRaycastSurface(_sourceTransform, _surfaceSnapMaxDistance, _surfaceSnapLayerMask, out RaycastHit hit))
             {
-                if (inputPickupUse)
+                if (isAngleSnapEnabled)
                 {
                     _targetTransform.position = hit.point;
                     _targetTransform.rotation = SnapOnSurface(AlignToSurface(_sourceTransform.rotation, -_sourceTransform.forward, hit.normal), hit.normal);
@@ -54,7 +54,7 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             }
             else
             {
-                if (inputPickupUse)
+                if (isAngleSnapEnabled)
                 {
                     _targetTransform.position = _sourceTransform.position;
                     _targetTransform.rotation = Snap(_sourceTransform.rotation);

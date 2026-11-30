@@ -27,10 +27,7 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
         private void OnDropImageHandler(Quaternion sourceRotation)
         {
-            TryGetImageRotation(sourceRotation, out Quaternion rotation, out int turns);
-            _targetImageRotation = rotation;
-            _targetImageScale = GetImageScale(_imageContainer, _rawImage.texture, turns);
-
+            UpdateImage(0f, sourceRotation);
             ResetImageHandler();
         }
 

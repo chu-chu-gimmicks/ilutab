@@ -8,9 +8,9 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
     {
         [SerializeField] private Manager _manager;
 
-        private void LateUpdate()
+        public override void PostLateUpdate()
         {
-            _manager._LateUpdate();
+            _manager._PostLateUpdate();
         }
     }
 }
