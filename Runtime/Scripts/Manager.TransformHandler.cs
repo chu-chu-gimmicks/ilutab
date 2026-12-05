@@ -11,19 +11,19 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
         [SerializeField] private float _surfaceSnapMaxDistance;
         [SerializeField] private LayerMask _surfaceSnapLayerMask;
 
-        private void OnEnableSnapHandler()
+        private void OnEnableTransformHandler()
         {
             ResetSnapHandler();
         }
 
-        private void OnDisableSnapHandler()
+        private void OnDisableTransformHandler()
         {
             ResetSnapHandler();
         }
 
-        private void OnDropSnapHandler(bool isAngleSnapEnabled, out Quaternion rotation)
+        private void OnDropTransformHandler(bool isAngleSnapEnabled, out Quaternion rotation)
         {
-            UpdateSnap(isAngleSnapEnabled, out rotation);
+            UpdateTransform(isAngleSnapEnabled, out rotation);
             ResetSnapHandler();
         }
 
@@ -37,7 +37,7 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             _targetTransform.rotation = rotation;
         }
 
-        private void UpdateSnap(bool isAngleSnapEnabled, out Quaternion rotation)
+        private void UpdateTransform(bool isAngleSnapEnabled, out Quaternion rotation)
         {
             if (TryRaycastSurface(_sourceTransform, _surfaceSnapMaxDistance, _surfaceSnapLayerMask, out RaycastHit hit))
             {
@@ -129,6 +129,16 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
             Quaternion correction = Quaternion.FromToRotation(snapAxis, localUp);
             return sourceRotation * correction;
+        }
+
+        private void SetTransform(Transform transform)
+        {
+            Vector3 position = transform.position;
+            Quaternion rotation = transform.rotation;
+            _sourceTransform.position = position;
+            _sourceTransform.rotation = rotation;
+            _targetTransform.position = position;
+            _targetTransform.rotation = rotation;
         }
     }
 }

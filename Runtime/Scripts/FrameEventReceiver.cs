@@ -12,5 +12,10 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
         {
             _manager._PostLateUpdate();
         }
+
+#if UNITY_EDITOR && !COMPILER_UDONSHARP
+        // インスペクターに有効状態のチェックボックスを表示するためのダミー関数
+        private void OnEnable() { }
+#endif
     }
 }

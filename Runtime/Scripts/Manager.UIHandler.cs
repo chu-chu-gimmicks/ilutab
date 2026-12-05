@@ -13,6 +13,8 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
     {
         [SerializeField] private VRCUrlInputField _inputField;
         [SerializeField] private Image _backgroundImage;
+        [SerializeField] private Sprite _homeTexture;
+        [SerializeField] private Sprite _backgroundTexture;
         [SerializeField] private TMP_InputField _copyField; // 実行時には string から VRCUrlを生成できないので TMP_InputField を使う
         [SerializeField] private TextMeshProUGUI _logText;
 
@@ -69,11 +71,11 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
             Texture texture = imageDownload.Result;
 
-            _backgroundImage.color = Color.black;
+            _backgroundImage.sprite = _backgroundTexture;
+            _backgroundImage.color = new Color32(16, 16, 16, 255);
             _copyField.interactable = TryGetItemUrl(imageDownload.Url, _boothLanguage, out string itemUrl);
             _copyField.text = itemUrl;
             _logText.text = $"[LOG] Download Success: {texture.width}x{texture.height} ({(float)imageDownload.SizeInMemoryBytes / 1_000_000f:F2} MB)";
-            DisableUI();
             _audioSouce.PlayOneShot(_successClip);
         }
 
@@ -117,18 +119,12 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
         private void EnableUI()
         {
-            //if (!_animator.GetBool("IsUIVisible"))
-            //{
             _animator.SetBool("IsUIVisible", true);
-            //}
         }
 
         private void DisableUI()
         {
-            //if (_animator.GetBool("IsUIVisible"))
-            //{
             _animator.SetBool("IsUIVisible", false);
-            //}
         }
     }
 }

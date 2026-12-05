@@ -82,11 +82,6 @@ PrefabInstance:
       propertyPath: serializationData.SerializedFormat
       value: 2
       objectReference: {fileID: 0}
-    - target: {fileID: 1483311490094137932, guid: 596334dca3bfeec4ca2928eabfe36d7d,
-        type: 3}
-      propertyPath: m_GlobalFontAsset
-      value: 
-      objectReference: {fileID: 0}
     - target: {fileID: 2397475851873340438, guid: 596334dca3bfeec4ca2928eabfe36d7d,
         type: 3}
       propertyPath: serializedProgramAsset
@@ -108,6 +103,11 @@ PrefabInstance:
         type: 3}
       propertyPath: serializationData.SerializedFormat
       value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8424329962330935261, guid: 596334dca3bfeec4ca2928eabfe36d7d,
+        type: 3}
+      propertyPath: m_AdditionalShaderChannelsFlag
+      value: 25
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -1,0 +1,58 @@
+using UdonSharp;
+using UnityEngine;
+using UnityEngine.UI;
+using VRC.SDKBase;
+
+namespace ChuChuGimmicks.ILUTAB.Runtime
+{
+    [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
+    public class Stand : UdonSharpBehaviour
+    {
+        [SerializeField] private Transform _holder;
+        [SerializeField] private ExternalScreen[] _externalScreens;
+
+        private Manager _manager;
+
+        public Transform _GetHolder() { return _holder; }
+
+        private void OnTriggerEnter(Collider other)
+        {
+            if (Utilities.IsValid(_manager)) { return; }
+
+            PickupEventHandler pickupEventHandler = other.GetComponent<PickupEventHandler>();
+            if (!Utilities.IsValid(pickupEventHandler)) { return; }
+
+            Manager manager = pickupEventHandler._manager;
+            if (!Utilities.IsValid(manager)) { return; }
+
+            _manager = manager;
+            _manager._SetStand(this);
+        }
+
+        private void OnTriggerExit(Collider other)
+        {
+            if (!Utilities.IsValid(_manager)) { return; }
+
+            PickupEventHandler pickupEventHandler = other.GetComponent<PickupEventHandler>();
+            if (!Utilities.IsValid(pickupEventHandler)) { return; }
+
+            Manager manager = pickupEventHandler._manager;
+            if (!Utilities.IsValid(manager)) { return; }
+            if (manager != _manager) { return; }
+
+            _SetTexture(null);
+
+            _manager._SetStand(null);
+            _manager = null;
+        }
+
+        public void _SetTexture(Texture texture)
+        {
+            foreach (ExternalScreen externalScreen in _externalScreens)
+            {
+                if (!Utilities.IsValid(externalScreen)) { continue; }
+                externalScreen.SetTexture(texture);
+            }
+        }
+    }
+}

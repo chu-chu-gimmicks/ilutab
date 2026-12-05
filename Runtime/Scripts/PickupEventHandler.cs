@@ -6,7 +6,7 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
     [UdonBehaviourSyncMode(BehaviourSyncMode.Continuous)]
     public class PickupEventHandler : UdonSharpBehaviour
     {
-        [SerializeField] Manager _manager;
+        [SerializeField] public Manager _manager;
 
         public override void OnPickup()
         {

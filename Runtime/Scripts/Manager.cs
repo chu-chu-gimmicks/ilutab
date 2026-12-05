@@ -25,6 +25,8 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
         private bool _isAngleSnapEnabled = false;
 
+        private Stand _stand;
+
         private void OnEnable()
         {
             _pickup.AutoHold = Networking.LocalPlayer.IsUserInVR()
@@ -36,9 +38,9 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
                 _imageDownloader = new VRCImageDownloader();
             }
 
+            OnEnableTransformHandler();
+            OnEnableTextureHandler();
             OnEnableUIHandler();
-            OnEnableSnapHandler();
-            OnEnableImageHandler();
         }
 
         private void OnDisable()
@@ -47,9 +49,9 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
             _isAngleSnapEnabled = false;
 
+            OnDisableTransformHandler();
+            OnDisableTextureHandler();
             OnDisableUIHandler();
-            OnDisableSnapHandler();
-            OnDisableImageHandler();
         }
 
         public void _OnScreenTouched()
@@ -96,9 +98,9 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
                 Networking.SetOwner(Networking.LocalPlayer, this.gameObject);
             }
 
-            Log.Info($"{nameof(_imageDownloader.DownloadImage)}: Before");
             _downloadTask = _imageDownloader.DownloadImage(imageUrl, null, this);
-            Log.Info($"{nameof(_imageDownloader.DownloadImage)}: After");
+
+            DisableUI();
 
             _imageUrl = imageUrl;
             RequestSerialization();
@@ -123,8 +125,13 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
             _downloadTask = null;
 
-            SetImage(result);
+            SetTexture(result);
             SetSuccessUI(result);
+
+            if (Utilities.IsValid(_stand))
+            {
+                _stand._SetTexture(GetTexture());
+            }
 
             Log.Info($"{nameof(OnImageLoadSuccess)}: End");
         }
@@ -206,9 +213,19 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
             _frameEventHandler.enabled = false;
 
-            OnDropUIHandler();
-            OnDropSnapHandler(_isAngleSnapEnabled, out Quaternion rotation);
-            OnDropImageHandler(rotation);
+            if (Utilities.IsValid(_stand))
+            {
+                Transform holder = _stand._GetHolder();
+                SetTransform(holder);
+                OnDropTextureHandler(holder.rotation);
+                OnDropUIHandler();
+            }
+            else
+            {
+                OnDropTransformHandler(_isAngleSnapEnabled, out Quaternion rotation);
+                OnDropTextureHandler(rotation);
+                OnDropUIHandler();
+            }
 
             _isAngleSnapEnabled = false;
 
@@ -223,13 +240,23 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             if (!_pickup.IsHeld) { return; }
 
             float deltaTime = Time.deltaTime;
-            UpdateSnap(_isAngleSnapEnabled, out Quaternion rotation);
-            UpdateImage(deltaTime, rotation);
+            UpdateTransform(_isAngleSnapEnabled, out Quaternion rotation);
+            UpdateTexture(deltaTime, rotation);
         }
 
         public override void OnLanguageChanged(string language)
         {
             UpdateLanguage();
+        }
+
+        public void _SetStand(Stand stand)
+        {
+            _stand = stand;
+            if (Utilities.IsValid(_stand))
+            {
+                _stand._SetTexture(GetTexture());
+                _pickup.Drop();
+            }
         }
 
         private void OnDestroy()

@@ -821,6 +821,8 @@ MonoBehaviour:
     m_Bits: 264449
   _inputField: {fileID: 7095577610620700880}
   _backgroundImage: {fileID: 3815954341443683069}
+  _homeTexture: {fileID: 21300000, guid: 3b8590808425ee24ab8c407aa2ea2aa7, type: 3}
+  _backgroundTexture: {fileID: 21300000, guid: 917d5cf482fa9ce48956dbbbf9f47da5, type: 3}
   _copyField: {fileID: 1483311490094137932}
   _logText: {fileID: 1799034768475813364}
   _animator: {fileID: 3554866528397862092}

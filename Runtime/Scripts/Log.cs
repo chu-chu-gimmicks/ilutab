@@ -10,7 +10,6 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             Debug.Log($"[{coloredProductName}] {message}");
         }
 
-
         //public static void Warning(string className, string message) { }
         //public static void Error(string className, string message) { }
         //public static void Assert(bool condition, string className, string message) { }

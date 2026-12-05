@@ -15,19 +15,21 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
         private Quaternion _targetImageRotation;
         private Vector3 _targetImageScale;
 
-        private void OnEnableImageHandler()
+        private Texture GetTexture() { return _rawImage.texture; }
+
+        private void OnEnableTextureHandler()
         {
             ResetImageHandler();
         }
 
-        private void OnDisableImageHandler()
+        private void OnDisableTextureHandler()
         {
             ResetImageHandler();
         }
 
-        private void OnDropImageHandler(Quaternion sourceRotation)
+        private void OnDropTextureHandler(Quaternion sourceRotation)
         {
-            UpdateImage(0f, sourceRotation);
+            UpdateTexture(0f, sourceRotation);
             ResetImageHandler();
         }
 
@@ -40,7 +42,7 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             //_targetImageScale = Vector3.zero;
         }
 
-        private void SetImage(IVRCImageDownload imageDownload)
+        private void SetTexture(IVRCImageDownload imageDownload)
         {
             if (!Utilities.IsValid(imageDownload)) { return; }
 
@@ -61,7 +63,7 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             _rawImage.rectTransform.localScale = _targetImageScale;
         }
 
-        private void UpdateImage(float deltaTime, Quaternion sourceRotation)
+        private void UpdateTexture(float deltaTime, Quaternion sourceRotation)
         {
             if (TryGetImageRotation(sourceRotation, out Quaternion rotation, out int turns))
             {
@@ -73,7 +75,7 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             _rawImage.rectTransform.localScale = Vector3.Lerp(_rawImage.rectTransform.localScale, _targetImageScale, deltaTime * 8f);
         }
 
-        public static bool TryGetImageRotation(Quaternion sourceRotation, out Quaternion localRotation, out int turns)
+        private static bool TryGetImageRotation(Quaternion sourceRotation, out Quaternion localRotation, out int turns)
         {
             localRotation = Quaternion.identity;
             turns = 0;
@@ -89,7 +91,7 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             return true;
         }
 
-        public static Vector3 GetImageScale(RectTransform container, Texture content, int turns)
+        private static Vector3 GetImageScale(RectTransform container, Texture content, int turns)
         {
             if (!Utilities.IsValid(content)) { return Vector3.zero; }
 
