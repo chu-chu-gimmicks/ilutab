@@ -72,7 +72,6 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             Texture texture = imageDownload.Result;
 
             _backgroundImage.sprite = _backgroundTexture;
-            _backgroundImage.color = new Color32(16, 16, 16, 255);
             _copyField.interactable = TryGetItemUrl(imageDownload.Url, _boothLanguage, out string itemUrl);
             _copyField.text = itemUrl;
             _logText.text = $"[LOG] Download Success: {texture.width}x{texture.height} ({(float)imageDownload.SizeInMemoryBytes / 1_000_000f:F2} MB)";
@@ -107,6 +106,9 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
         {
             if (!Utilities.IsValid(imageDownload)) { return; }
 
+            _backgroundImage.sprite = _homeTexture;
+            _copyField.interactable = false;
+            _copyField.text = string.Empty;
             _logText.text = $"[LOG] Download Error: {imageDownload.ErrorMessage}";
             EnableUI();
             _audioSouce.PlayOneShot(_errorClip);

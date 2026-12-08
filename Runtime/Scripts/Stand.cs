@@ -13,7 +13,7 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
         private Manager _manager;
 
-        public Transform _GetHolder() { return _holder; }
+        public Transform _GetHolderTransform() { return _holder; }
 
         private void OnTriggerEnter(Collider other)
         {
@@ -48,11 +48,22 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
         public void _SetTexture(Texture texture)
         {
+            if (!Utilities.IsValid(_externalScreens)) { return; }
             foreach (ExternalScreen externalScreen in _externalScreens)
             {
                 if (!Utilities.IsValid(externalScreen)) { continue; }
                 externalScreen.SetTexture(texture);
             }
+        }
+
+        public void _CleanupStand(Manager manager)
+        {
+            if (!Utilities.IsValid(manager)) { return; }
+            if (manager != _manager) { return; }
+
+            _SetTexture(null);
+
+            _manager = null;
         }
     }
 }

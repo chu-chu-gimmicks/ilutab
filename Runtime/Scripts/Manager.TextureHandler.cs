@@ -12,8 +12,8 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
         private IVRCImageDownload _imageDownlod;
 
-        private Quaternion _targetImageRotation;
-        private Vector3 _targetImageScale;
+        private Quaternion _targetImageRotation = Quaternion.identity;
+        private Vector3 _targetImageScale = Vector3.zero;
 
         private Texture GetTexture() { return _rawImage.texture; }
 
@@ -27,9 +27,9 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             ResetImageHandler();
         }
 
-        private void OnDropTextureHandler(Quaternion sourceRotation)
+        private void OnDropTextureHandler()
         {
-            UpdateTexture(0f, sourceRotation);
+            UpdateTexture(0f);
             ResetImageHandler();
         }
 
@@ -42,7 +42,7 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             //_targetImageScale = Vector3.zero;
         }
 
-        private void SetTexture(IVRCImageDownload imageDownload)
+        private void SetTexture(IVRCImageDownload imageDownload, int turns)
         {
             if (!Utilities.IsValid(imageDownload)) { return; }
 
@@ -56,18 +56,36 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             _imageDownlod = imageDownload;
             _rawImage.texture = imageDownload.Result;
 
-            TryGetImageRotation(_imageContainer.rotation, out Quaternion localRotation, out int turns);
-            _targetImageRotation = localRotation;
+            if (TryGetImageRotation(_imageContainer.rotation, out int containerTurns))
+            {
+                turns = containerTurns;
+            }
+            _targetImageRotation = Quaternion.Euler(0f, 0f, turns * 90f);
             _targetImageScale = GetImageScale(_imageContainer, _rawImage.texture, turns);
             _rawImage.rectTransform.localRotation = _targetImageRotation;
             _rawImage.rectTransform.localScale = _targetImageScale;
         }
 
-        private void UpdateTexture(float deltaTime, Quaternion sourceRotation)
+        private void ClearTexture()
         {
-            if (TryGetImageRotation(sourceRotation, out Quaternion rotation, out int turns))
+            _rawImage.texture = null;
+            if (Utilities.IsValid(_imageDownlod))
             {
-                _targetImageRotation = rotation;
+                _imageDownlod.Dispose();
+                _imageDownlod = null;
+            }
+
+            _targetImageRotation = Quaternion.identity;
+            _targetImageScale = Vector3.zero;
+            _rawImage.rectTransform.localRotation = _targetImageRotation;
+            _rawImage.rectTransform.localScale = _targetImageScale;
+        }
+
+        private void UpdateTexture(float deltaTime)
+        {
+            if (TryGetImageRotation(_imageContainer.rotation, out int turns))
+            {
+                _targetImageRotation = Quaternion.Euler(0f, 0f, turns * 90f);
                 _targetImageScale = GetImageScale(_imageContainer, _rawImage.texture, turns);
             }
 
@@ -75,9 +93,8 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             _rawImage.rectTransform.localScale = Vector3.Lerp(_rawImage.rectTransform.localScale, _targetImageScale, deltaTime * 8f);
         }
 
-        private static bool TryGetImageRotation(Quaternion sourceRotation, out Quaternion localRotation, out int turns)
+        private static bool TryGetImageRotation(Quaternion sourceRotation, out int turns)
         {
-            localRotation = Quaternion.identity;
             turns = 0;
 
             Vector3 localUp = Quaternion.Inverse(sourceRotation) * Vector3.up;
@@ -87,7 +104,6 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
                 ? localUp.x >= 0f ? 3 : 1
                 : localUp.y >= 0f ? 0 : 2;
 
-            localRotation = Quaternion.Euler(0f, 0f, turns * 90f);
             return true;
         }
 
@@ -116,6 +132,19 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
                     ? new Vector3(1f, 1f / contentAspectRatio * containerAspectRatio, 1f)
                     : new Vector3(1f * contentAspectRatio / containerAspectRatio, 1f, 1f);
             }
+        }
+
+        private int GetTurns()
+        {
+            return Mathf.FloorToInt((_targetImageRotation.eulerAngles.z + 45f) / 90f) & 3;
+        }
+
+        private void ApplyTurns(int turns)
+        {
+            _targetImageRotation = Quaternion.Euler(0f, 0f, turns * 90f);
+            _targetImageScale = GetImageScale(_imageContainer, _rawImage.texture, turns);
+            _rawImage.rectTransform.localRotation = _targetImageRotation;
+            _rawImage.rectTransform.localScale = _targetImageScale;
         }
     }
 }

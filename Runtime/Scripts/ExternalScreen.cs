@@ -8,11 +8,22 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
     public class ExternalScreen : UdonSharpBehaviour
     {
+        [SerializeField] private GameObject _canvas;
         [SerializeField] private RectTransform _imageContainer;
         [SerializeField] private RawImage _rawImage;
         [SerializeField] private Image _backgroundImage;
         [SerializeField] private Sprite _homeTexture;
         [SerializeField] private Sprite _backgroundTexture;
+
+        [SerializeField] private bool _hideScreenWhenNoTablet;
+
+        private void OnEnable()
+        {
+            if (_hideScreenWhenNoTablet && !Utilities.IsValid(_rawImage.texture))
+            {
+                _canvas.SetActive(false);
+            }
+        }
 
         public void SetTexture(Texture texture)
         {
@@ -22,13 +33,21 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             {
                 _rawImage.rectTransform.localScale = GetImageScale(_imageContainer, currentTexture);
                 _backgroundImage.sprite = _backgroundTexture;
-                _backgroundImage.color = new Color32(16, 16, 16, 255);
+
+                if (_hideScreenWhenNoTablet)
+                {
+                    _canvas.SetActive(true);
+                }
             }
             else
             {
                 _rawImage.rectTransform.localScale = Vector3.zero;
                 _backgroundImage.sprite = _homeTexture;
-                _backgroundImage.color = Color.white;
+
+                if (_hideScreenWhenNoTablet)
+                {
+                    _canvas.SetActive(false);
+                }
             }
         }
 

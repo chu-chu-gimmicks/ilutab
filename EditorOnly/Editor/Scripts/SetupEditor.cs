@@ -4,7 +4,7 @@ using UnityEditor;
 namespace ChuChuGimmicks.ILUTAB.EditorOnly
 {
     [CustomEditor(typeof(Setup))]
-    [CanEditMultipleObjects]
+    //[CanEditMultipleObjects]
     public class SetupEditor : Editor
     {
         private SerializedProperty _managerProp;
