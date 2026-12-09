@@ -25,6 +25,8 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
         private bool _isAngleSnapEnabled = false;
 
+        private bool _isScheduled = false;
+
         private Stand _stand;
 
         private void OnEnable()
@@ -57,6 +59,21 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             {
                 _stand._ClearStand(this);
                 _stand = null;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (Utilities.IsValid(_stand))
+            {
+                _stand._ClearStand(this);
+                _stand = null;
+            }
+
+            if (Utilities.IsValid(_imageDownloader))
+            {
+                // 紐づいているすべての IVRCImageDownload とテクスチャを開放
+                _imageDownloader.Dispose();
             }
         }
 
@@ -257,13 +274,21 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
         public override void OnDeserialization()
         {
-            if (!IsImageUrlValid(_imageUrl, GetCurrentImageUrl())) { return; }
-
-            if (Utilities.IsValid(_downloadTask) && _downloadTask.State != VRCImageDownloadState.Unloaded)
+            if (Utilities.IsValid(_downloadTask))
             {
-                _downloadTask.Dispose();
+                if (_downloadTask.State == VRCImageDownloadState.Pending)
+                {
+                    if (!IsImageUrlValid(_imageUrl, _downloadTask.Url)) { return; }
+                }
+                
+                if (_downloadTask.State != VRCImageDownloadState.Unloaded)
+                {
+                    _downloadTask.Dispose();
+                }
             }
             _downloadTask = null;
+
+            if (!IsImageUrlValid(_imageUrl, GetCurrentImageUrl())) { return; }
 
             _downloadTask = _imageDownloader.DownloadImage(_imageUrl, null, this);
         }
@@ -273,11 +298,42 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             UpdateLanguage();
         }
 
+        private void Schedule()
+        {
+            if (_isScheduled) { return; }
+
+            const float IntervalSeconds = 2f;
+
+            DateTime now = DateTime.Now;
+            double elapsedSeconds = now.TimeOfDay.TotalSeconds % IntervalSeconds;
+            double delaySeconds = IntervalSeconds - elapsedSeconds + UnityEngine.Random.Range(0f, IntervalSeconds);
+            SendCustomEventDelayedSeconds(nameof(_OnScheduled), (float)delaySeconds);
+            _isScheduled = true;
+
+            //Log.Info($"{nameof(Schedule)}: {nameof(delaySeconds)}={delaySeconds:F3}");
+            //Log.Info($"{nameof(Schedule)}: {nameof(now)}={now:yyyy-MM-dd HH:mm:ss.fff}, {nameof(delaySeconds)}={delaySeconds:F3}");
+        }
+
+        public void _OnScheduled()
+        {
+            // SendCustomEventDelayedSeconds() で予約された関数はオブジェクト無効化後も発火する。
+            _isScheduled = false;
+
+            if (!this.enabled || !this.gameObject.activeInHierarchy) { return; }
+
+            if (!_frameEventHandler.enabled & !_pickup.IsHeld)
+            {
+                UpdateTexture();
+            }
+
+            Schedule();
+        }
+
         public void _SetStand(Stand stand)
         {
             _stand = stand;
             if (!Utilities.IsValid(_stand)) { return; }
-            
+
             _stand._SetTexture(GetTexture());
 
             VRCPlayerApi player = _pickup.currentPlayer;
@@ -290,21 +346,6 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
                 SetTransform(_stand._GetHolderTransform());
                 OnDropTextureHandler();
                 OnDropUIHandler();
-            }
-        }
-
-        private void OnDestroy()
-        {
-            if (Utilities.IsValid(_stand))
-            {
-                _stand._ClearStand(this);
-                _stand = null;
-            }
-
-            if (Utilities.IsValid(_imageDownloader))
-            {
-                // 紐づいているすべての IVRCImageDownload とテクスチャを開放
-                _imageDownloader.Dispose();
             }
         }
     }

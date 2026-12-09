@@ -11,12 +11,10 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
         [SerializeField] private RectTransform _imageContainer;
         [SerializeField] private RawImage _rawImage;
 
-        private IVRCImageDownload _imageDownlod;
+        private IVRCImageDownload _imageDownload;
 
         private Quaternion _targetImageRotation = Quaternion.identity;
         private Vector3 _targetImageScale = Vector3.zero;
-
-        private bool _isScheduled = false;
 
         private void OnEnableTextureHandler()
         {
@@ -46,9 +44,9 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
         private VRCUrl GetCurrentImageUrl()
         {
-            if (!Utilities.IsValid(_imageDownlod)) { return null; }
+            if (!Utilities.IsValid(_imageDownload)) { return null; }
 
-            return _imageDownlod.Url;
+            return _imageDownload.Url;
         }
 
         private void SetTexture(IVRCImageDownload imageDownload)
@@ -56,29 +54,25 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             if (!Utilities.IsValid(imageDownload)) { return; }
 
             _rawImage.texture = null;
-            if (Utilities.IsValid(_imageDownlod))
+            if (Utilities.IsValid(_imageDownload))
             {
-                _imageDownlod.Dispose();
-                _imageDownlod = null;
+                _imageDownload.Dispose();
+                _imageDownload = null;
             }
 
-            _imageDownlod = imageDownload;
+            _imageDownload = imageDownload;
             _rawImage.texture = imageDownload.Result;
 
-            int turns = CalculateTurns(_imageContainer.rotation, _rawImage.texture);
-            _targetImageRotation = Quaternion.Euler(0f, 0f, turns * 90f);
-            _targetImageScale = GetImageScale(_imageContainer, _rawImage.texture, turns);
-            _rawImage.rectTransform.localRotation = _targetImageRotation;
-            _rawImage.rectTransform.localScale = _targetImageScale;
+            UpdateTexture();
         }
 
         private void ClearTexture()
         {
             _rawImage.texture = null;
-            if (Utilities.IsValid(_imageDownlod))
+            if (Utilities.IsValid(_imageDownload))
             {
-                _imageDownlod.Dispose();
-                _imageDownlod = null;
+                _imageDownload.Dispose();
+                _imageDownload = null;
             }
 
             _targetImageRotation = Quaternion.identity;
@@ -87,13 +81,24 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             _rawImage.rectTransform.localScale = _targetImageScale;
         }
 
-        private void UpdateTexture(float deltaTime)
+        private void UpdateTexture(float deltaTime = 1)
         {
             int turns = CalculateTurns(_imageContainer.rotation, _rawImage.texture);
             _targetImageRotation = Quaternion.Euler(0f, 0f, turns * 90f);
             _targetImageScale = GetImageScale(_imageContainer, _rawImage.texture, turns);
-            _rawImage.rectTransform.localRotation = Quaternion.Lerp(_rawImage.rectTransform.localRotation, _targetImageRotation, deltaTime * 8f);
-            _rawImage.rectTransform.localScale = Vector3.Lerp(_rawImage.rectTransform.localScale, _targetImageScale, deltaTime * 8f);
+
+            if (_rawImage.rectTransform.localRotation == _targetImageRotation && _rawImage.rectTransform.localScale == _targetImageScale) { return; }
+
+            if (deltaTime >= 1f)
+            {
+                _rawImage.rectTransform.localRotation = _targetImageRotation;
+                _rawImage.rectTransform.localScale = _targetImageScale;
+            }
+            else
+            {
+                _rawImage.rectTransform.localRotation = Quaternion.Lerp(_rawImage.rectTransform.localRotation, _targetImageRotation, deltaTime * 8f);
+                _rawImage.rectTransform.localScale = Vector3.Lerp(_rawImage.rectTransform.localScale, _targetImageScale, deltaTime * 8f);
+            }
         }
 
         private static int CalculateTurns(Quaternion sourceRotation, Texture texture)
@@ -142,37 +147,6 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
         private Texture GetTexture()
         {
             return _rawImage.texture;
-        }
-
-        private void Schedule()
-        {
-            if (_isScheduled) { return; }
-
-            const float IntervalSeconds = 2f;
-
-            DateTime now = DateTime.Now;
-            double elapsedSeconds = now.TimeOfDay.TotalSeconds % IntervalSeconds;
-            double delaySeconds = IntervalSeconds - elapsedSeconds + UnityEngine.Random.Range(0f, IntervalSeconds);
-            SendCustomEventDelayedSeconds(nameof(_OnScheduled), (float)delaySeconds);
-            _isScheduled = true;
-
-            //Log.Info($"{nameof(Schedule)}: {nameof(delaySeconds)}={delaySeconds:F3}");
-            //Log.Info($"{nameof(Schedule)}: {nameof(now)}={now:yyyy-MM-dd HH:mm:ss.fff}, {nameof(delaySeconds)}={delaySeconds:F3}");
-        }
-
-        public void _OnScheduled()
-        {
-            _isScheduled = false;
-
-            if (!this.enabled || !this.gameObject.activeInHierarchy) { return; }
-
-            int turns = CalculateTurns(_imageContainer.rotation, _rawImage.texture);
-            _targetImageRotation = Quaternion.Euler(0f, 0f, turns * 90f);
-            _targetImageScale = GetImageScale(_imageContainer, _rawImage.texture, turns);
-            _rawImage.rectTransform.localRotation = _targetImageRotation;
-            _rawImage.rectTransform.localScale = _targetImageScale;
-
-            Schedule();
         }
     }
 }
