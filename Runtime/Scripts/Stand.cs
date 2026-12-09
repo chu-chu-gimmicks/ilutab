@@ -22,20 +22,12 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
         private void OnDisable()
         {
-            NotifyManagerSet(null);
-            _SetTexture(null);
-
-            _manager._SetStand(null);
-            _manager = null;
+            ClearStand();
         }
 
         private void OnDestroy()
         {
-            NotifyManagerSet(null);
-            _SetTexture(null);
-
-            _manager._SetStand(null);
-            _manager = null;
+            ClearStand();
         }
 
         private void OnTriggerEnter(Collider other)
@@ -65,11 +57,7 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             if (!Utilities.IsValid(manager)) { return; }
             if (manager != _manager) { return; }
 
-            NotifyManagerSet(null);
-            _SetTexture(null);
-
-            _manager._SetStand(null);
-            _manager = null;
+            ClearStand();
         }
 
         private void NotifyManagerSet(Manager manager)
@@ -97,10 +85,18 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             if (!Utilities.IsValid(manager)) { return; }
             if (manager != _manager) { return; }
 
+            ClearStand();
+        }
+
+        private void ClearStand()
+        {
             NotifyManagerSet(null);
             _SetTexture(null);
 
-            _manager._SetStand(null);
+            if (Utilities.IsValid(_manager))
+            {
+                _manager._SetStand(null);
+            }
             _manager = null;
         }
     }
