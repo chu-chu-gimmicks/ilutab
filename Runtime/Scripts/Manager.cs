@@ -150,10 +150,10 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
             if (!Utilities.IsValid(_downloadTask)) { return; }
 
-            // DownloadImage() が戻る前にエラーが発生する場合がある。
+            // DownloadImage() が戻る前にコールバックが呼ばれる場合がある。
+            // その場合はタスクの参照が未設定で処理されないため、戻り値の State に基づいて改めて処理する。
             switch (_downloadTask.State)
             {
-                // 一応成功も想定
                 case VRCImageDownloadState.Complete:
                     OnImageLoadSuccess(_downloadTask);
                     break;
@@ -197,11 +197,11 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
         public override void OnImageLoadSuccess(IVRCImageDownload result)
         {
-            Log.Info($"{nameof(OnImageLoadSuccess)}: Start");
-
             if (!Utilities.IsValid(result)) { return; }
             if (result != _downloadTask) { return; }
             if (result.State == VRCImageDownloadState.Unloaded) { return; }
+
+            Log.Info($"{nameof(OnImageLoadSuccess)}: Start");
 
             _downloadTask = null;
 
@@ -219,11 +219,11 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
         // "https://?" などの不完全な URL が入力された場合や、ダウンロードキューが上限に達した場合は、DownloadImage() が戻る前に呼ばれることがある
         public override void OnImageLoadError(IVRCImageDownload result)
         {
-            Log.Info($"{nameof(OnImageLoadError)}: Start");
-
             if (!Utilities.IsValid(result)) { return; }
             if (result != _downloadTask) { return; }
             if (result.State == VRCImageDownloadState.Unloaded) { return; }
+
+            Log.Info($"{nameof(OnImageLoadError)}: Start");
 
             _downloadTask = null;
 
