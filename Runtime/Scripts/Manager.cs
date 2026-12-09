@@ -124,13 +124,14 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
         private void ProcessUrl(VRCUrl imageUrl)
         {
             if (Utilities.IsValid(_downloadTask) && _downloadTask.State == VRCImageDownloadState.Pending) { return; }
-            if (!IsImageUrlValid(imageUrl, GetCurrentImageUrl())) { return; }
+            if (!IsImageUrlValid(imageUrl)) { return; }
+            if (IsSameImageUrl(imageUrl, GetCurrentImageUrl())) { return; }
 
             Log.Info($"{nameof(ProcessUrl)}");
 
             DisableUI();
 
-            _downloadTask = _imageDownloader.DownloadImage(imageUrl, null, this);
+            StartImageDownload(imageUrl);
 
             _imageUrl = imageUrl;
 
@@ -141,17 +142,57 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             RequestSerialization();
         }
 
-        private static bool IsImageUrlValid(VRCUrl newImageUrl, VRCUrl oldImageUrl)
+        private void StartImageDownload(VRCUrl imageUrl)
+        {
+            CancelImageDownload();
+
+            _downloadTask = _imageDownloader.DownloadImage(imageUrl, null, this);
+
+            if (!Utilities.IsValid(_downloadTask)) { return; }
+
+            // DownloadImage() が戻る前にエラーが発生する場合がある。
+            switch (_downloadTask.State)
+            {
+                // 一応成功も想定
+                case VRCImageDownloadState.Complete:
+                    OnImageLoadSuccess(_downloadTask);
+                    break;
+                case VRCImageDownloadState.Error:
+                    OnImageLoadError(_downloadTask);
+                    break;
+            }
+        }
+
+        private void CancelImageDownload()
+        {
+            IVRCImageDownload task = _downloadTask;
+            _downloadTask = null;
+
+            if (!Utilities.IsValid(task)) { return; }
+            if (task.State == VRCImageDownloadState.Unloaded) { return; }
+
+            task.Dispose();
+        }
+
+        private static bool IsImageUrlValid(VRCUrl imageUrl)
         {
             const string HttpsPrefix = "https://";
 
-            if (VRCUrl.IsNullOrEmpty(newImageUrl)) { return false; }
+            if (VRCUrl.IsNullOrEmpty(imageUrl)) { return false; }
 
-            string imageUrlString = newImageUrl.Get();
+            string imageUrlString = imageUrl.Get();
             if (imageUrlString.Length <= HttpsPrefix.Length) { return false; }
             if (!imageUrlString.StartsWith(HttpsPrefix, StringComparison.OrdinalIgnoreCase)) { return false; }
-            if (!VRCUrl.IsNullOrEmpty(oldImageUrl) && imageUrlString == oldImageUrl.Get()) { return false; }
+
             return true;
+        }
+
+        private static bool IsSameImageUrl(VRCUrl a, VRCUrl b)
+        {
+            if (VRCUrl.IsNullOrEmpty(a)) { return false; }
+            if (VRCUrl.IsNullOrEmpty(b)) { return false; }
+
+            return a.Get() == b.Get();
         }
 
         public override void OnImageLoadSuccess(IVRCImageDownload result)
@@ -159,6 +200,7 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             Log.Info($"{nameof(OnImageLoadSuccess)}: Start");
 
             if (!Utilities.IsValid(result)) { return; }
+            if (result != _downloadTask) { return; }
             if (result.State == VRCImageDownloadState.Unloaded) { return; }
 
             _downloadTask = null;
@@ -180,6 +222,7 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             Log.Info($"{nameof(OnImageLoadError)}: Start");
 
             if (!Utilities.IsValid(result)) { return; }
+            if (result != _downloadTask) { return; }
             if (result.State == VRCImageDownloadState.Unloaded) { return; }
 
             _downloadTask = null;
@@ -274,23 +317,22 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
         public override void OnDeserialization()
         {
-            if (Utilities.IsValid(_downloadTask))
+            if (!IsImageUrlValid(_imageUrl)) { return; }
+
+            // 既に表示中の画像の URL なら、ダウンロードは不要なためキャンセルする。
+            if (IsSameImageUrl(_imageUrl, GetCurrentImageUrl()))
             {
-                if (_downloadTask.State == VRCImageDownloadState.Pending)
-                {
-                    if (!IsImageUrlValid(_imageUrl, _downloadTask.Url)) { return; }
-                }
-                
-                if (_downloadTask.State != VRCImageDownloadState.Unloaded)
-                {
-                    _downloadTask.Dispose();
-                }
+                CancelImageDownload();
+                return;
             }
-            _downloadTask = null;
 
-            if (!IsImageUrlValid(_imageUrl, GetCurrentImageUrl())) { return; }
+            // 同一 URL のダウンロードが進行中であれば、そのまま継続する。
+            if (Utilities.IsValid(_downloadTask) && _downloadTask.State == VRCImageDownloadState.Pending && IsSameImageUrl(_imageUrl, _downloadTask.Url))
+            {
+                return;
+            }
 
-            _downloadTask = _imageDownloader.DownloadImage(_imageUrl, null, this);
+            StartImageDownload(_imageUrl);
         }
 
         public override void OnLanguageChanged(string language)
