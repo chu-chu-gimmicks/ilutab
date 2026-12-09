@@ -321,7 +321,7 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
             if (!this.enabled || !this.gameObject.activeInHierarchy) { return; }
 
-            if (!_frameEventHandler.enabled & !_pickup.IsHeld)
+            if (!_frameEventHandler.enabled || !_pickup.IsHeld)
             {
                 UpdateTexture();
             }

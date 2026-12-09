@@ -83,6 +83,8 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
         private void UpdateTexture(float deltaTime = 1)
         {
+            if (!Utilities.IsValid(_rawImage.texture)) { return; }
+
             int turns = CalculateTurns(_imageContainer.rotation, _rawImage.texture);
             _targetImageRotation = Quaternion.Euler(0f, 0f, turns * 90f);
             _targetImageScale = GetImageScale(_imageContainer, _rawImage.texture, turns);

@@ -25,6 +25,7 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             NotifyManagerSet(null);
             _SetTexture(null);
 
+            _manager._SetStand(null);
             _manager = null;
         }
 
@@ -33,6 +34,7 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             NotifyManagerSet(null);
             _SetTexture(null);
 
+            _manager._SetStand(null);
             _manager = null;
         }
 
@@ -98,6 +100,7 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             NotifyManagerSet(null);
             _SetTexture(null);
 
+            _manager._SetStand(null);
             _manager = null;
         }
     }
