@@ -17,9 +17,15 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
         [SerializeField] private bool _hideScreenWhenNoTablet;
 
-        private void OnEnable()
+        public void _OnManagerSet(Manager manager)
         {
-            if (_hideScreenWhenNoTablet && !Utilities.IsValid(_rawImage.texture))
+            if (!_hideScreenWhenNoTablet) { return; }
+
+            if (Utilities.IsValid(manager))
+            {
+                _canvas.SetActive(true);
+            }
+            else
             {
                 _canvas.SetActive(false);
             }
@@ -33,21 +39,11 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             {
                 _rawImage.rectTransform.localScale = GetImageScale(_imageContainer, currentTexture);
                 _backgroundImage.sprite = _backgroundTexture;
-
-                if (_hideScreenWhenNoTablet)
-                {
-                    _canvas.SetActive(true);
-                }
             }
             else
             {
                 _rawImage.rectTransform.localScale = Vector3.zero;
                 _backgroundImage.sprite = _homeTexture;
-
-                if (_hideScreenWhenNoTablet)
-                {
-                    _canvas.SetActive(false);
-                }
             }
         }
 

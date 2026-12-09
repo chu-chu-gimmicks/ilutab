@@ -15,6 +15,11 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
         public Transform _GetHolderTransform() { return _holder; }
 
+        private void OnEnable()
+        {
+            NotifyManagerSet(_manager);
+        }
+
         private void OnTriggerEnter(Collider other)
         {
             if (Utilities.IsValid(_manager)) { return; }
@@ -27,6 +32,8 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
             _manager = manager;
             _manager._SetStand(this);
+
+            NotifyManagerSet(_manager);
         }
 
         private void OnTriggerExit(Collider other)
@@ -40,10 +47,21 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             if (!Utilities.IsValid(manager)) { return; }
             if (manager != _manager) { return; }
 
+            NotifyManagerSet(null);
             _SetTexture(null);
 
             _manager._SetStand(null);
             _manager = null;
+        }
+
+        private void NotifyManagerSet(Manager manager)
+        {
+            if (!Utilities.IsValid(_externalScreens)) { return; }
+            foreach (ExternalScreen externalScreen in _externalScreens)
+            {
+                if (!Utilities.IsValid(externalScreen)) { continue; }
+                externalScreen._OnManagerSet(manager);
+            }
         }
 
         public void _SetTexture(Texture texture)
@@ -56,7 +74,7 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             }
         }
 
-        public void _CleanupStand(Manager manager)
+        public void _ClearStand(Manager manager)
         {
             if (!Utilities.IsValid(manager)) { return; }
             if (manager != _manager) { return; }

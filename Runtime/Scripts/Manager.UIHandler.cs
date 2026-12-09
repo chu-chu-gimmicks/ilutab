@@ -58,11 +58,14 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             }
         }
 
-        private VRCUrl GetUrl()
+        private VRCUrl GetImageUrlInput()
         {
-            VRCUrl url = _inputField.GetUrl();
+            return _inputField.GetUrl();
+        }
+
+        private void ClearImageUrlInput()
+        {
             _inputField.SetUrl(VRCUrl.Empty);
-            return url;
         }
 
         private void SetSuccessUI(IVRCImageDownload imageDownload)

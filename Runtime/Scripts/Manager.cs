@@ -18,25 +18,7 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
         [SerializeField] private VRCUrl[] _presets;
 
-        [UdonSynced, FieldChangeCallback(nameof(ImageUrl))] private VRCUrl _imageUrl;
-        private VRCUrl ImageUrl
-        {
-            set
-            {
-                OnImageUrlSynced(value, _imageUrl);
-                _imageUrl = value;
-            }
-        }
-
-        [UdonSynced, FieldChangeCallback(nameof(Turns))] private byte _turns;
-        private byte Turns
-        {
-            set
-            {
-                OnTurnsSynced(value, _turns);
-                _turns = value;
-            }
-        }
+        [UdonSynced] private VRCUrl _imageUrl;
 
         private VRCImageDownloader _imageDownloader;
         private IVRCImageDownload _downloadTask;
@@ -73,7 +55,7 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
             if (Utilities.IsValid(_stand))
             {
-                _stand._CleanupStand(this);
+                _stand._ClearStand(this);
                 _stand = null;
             }
         }
@@ -87,7 +69,8 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
         public void _OnEndEdit()
         {
-            ProcessUrl(GetUrl());
+            ProcessUrl(GetImageUrlInput());
+            ClearImageUrlInput();
         }
 
         public void _OnPreset1Selected()
@@ -124,7 +107,7 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
         private void ProcessUrl(VRCUrl imageUrl)
         {
             if (Utilities.IsValid(_downloadTask) && _downloadTask.State == VRCImageDownloadState.Pending) { return; }
-            if (!IsImageUrlValid(imageUrl, _imageUrl)) { return; }
+            if (!IsImageUrlValid(imageUrl, GetCurrentImageUrl())) { return; }
 
             Log.Info($"{nameof(ProcessUrl)}");
 
@@ -163,7 +146,7 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
 
             _downloadTask = null;
 
-            SetTexture(result, _turns);
+            SetTexture(result);
             SetSuccessUI(result);
 
             if (Utilities.IsValid(_stand))
@@ -257,18 +240,6 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             if (!NetworkCalling.InNetworkCall)
             {
                 SendCustomNetworkEvent(VRC.Udon.Common.Interfaces.NetworkEventTarget.Others, nameof(_OnDrop));
-
-                byte turns = (byte)GetTurns();
-                if (turns != _turns)
-                {
-                    _turns = turns;
-
-                    if (!Networking.IsOwner(this.gameObject))
-                    {
-                        Networking.SetOwner(Networking.LocalPlayer, this.gameObject);
-                    }
-                    RequestSerialization();
-                }
             }
         }
 
@@ -276,16 +247,17 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
         {
             // 無効化直後にも PostLateUpdate が呼ばれる。
             if (!_frameEventHandler.enabled) { return; }
-            if (!_pickup.IsHeld) { return; }
+            // Pickup を保持したまま退出された場合、_OnDrop() が発火しない。
+            if (!_pickup.IsHeld) {  return; }
 
             float deltaTime = Time.deltaTime;
             UpdateTransform(_isAngleSnapEnabled, out Quaternion rotation);
             UpdateTexture(deltaTime);
         }
 
-        private void OnImageUrlSynced(VRCUrl newValue, VRCUrl oldValue)
+        public override void OnDeserialization()
         {
-            if (!IsImageUrlValid(newValue, oldValue)) { return; }
+            if (!IsImageUrlValid(_imageUrl, GetCurrentImageUrl())) { return; }
 
             if (Utilities.IsValid(_downloadTask) && _downloadTask.State != VRCImageDownloadState.Unloaded)
             {
@@ -293,14 +265,7 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
             }
             _downloadTask = null;
 
-            _downloadTask = _imageDownloader.DownloadImage(newValue, null, this);
-        }
-
-        private void OnTurnsSynced(byte newValue, byte oldValue)
-        {
-            if (newValue == oldValue) { return; }
-
-            ApplyTurns(newValue);
+            _downloadTask = _imageDownloader.DownloadImage(_imageUrl, null, this);
         }
 
         public override void OnLanguageChanged(string language)
@@ -332,7 +297,7 @@ namespace ChuChuGimmicks.ILUTAB.Runtime
         {
             if (Utilities.IsValid(_stand))
             {
-                _stand._CleanupStand(this);
+                _stand._ClearStand(this);
                 _stand = null;
             }
 
